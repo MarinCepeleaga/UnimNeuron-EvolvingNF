@@ -1,0 +1,31 @@
+{
+  "protocol_id": "M6-T28-v2.0",
+  "frozen_on": "2026-12-04",
+  "base_commit": "ce8f7845fbb500f84c0f8be8a333973fbf909441",
+  "status": "frozen; final evaluation not run",
+  "sha256": {
+    "configs/m6_protocol.json": "d562d52fafaf039329d2092990886f91aad1aeb131f784eafb7df775c6e6c0e1",
+    "docs/M6_PROTOCOL.md": "1cf81cfd53cde65c22392629912735f30245b6c1bcd6947856f90b57a45cc727",
+    "docs/m6_real_evidence.json": "cb1a6a042e4049667924cf1d2056fd140e5b5d797926bf6ae2b358389b41618f",
+    "docs/m6_synthetic_preflight.json": "b1fd5b450cbdea11ea22950cca33ab887346202cef8d6939fac8009058c4d77d",
+    "docs/m6_environment.txt": "900fbad738510ef21059eb3205120158e73317cd025101cafd9e562a95b65cb8",
+    "requirements-m6.txt": "0f99fc5ebcbf7d0990047ccdd96c191758767ed9c5931a66a69703b94d8d31c4",
+    "m6_synthetic.py": "215e4d9f46ed4a3365ead0d5116a5c4a140ed559766b59a6e1c52bca55a6fca8",
+    "m6_preflight.py": "1d461ad9931cfa6969e10adce2ec5c958faa72e76ca509fab3cc97d8ae7c760e",
+    "test_m6_synthetic.py": "f43170d62a10458cd90f70444062be6a85153bd82622608b649817a1b273ec48",
+    "test_creditcard_feasibility.py": "ddbd35ef2bc142c2cef9638097a059ebc7ebcebb6e25cbb02dad4cd5cb21e63f",
+    "creditcard_feasibility.py": "6a9a354a002865ee7aee4a70ddc3c713d4ee6189802cd2d878eb968259e16f8c",
+    "ENF_UnimNeuron_Safe.py": "6fefb59646d5c1da1811ce630cfb5feb777d26727b92926f2ecb48361e68284e",
+    "README.md": "53e63e80173f5f12b2261ac74bd14d52e94bc1a73f78e730fe1b448ee3ea4a6e"
+  },
+  "external_document": {
+    "path": "../PDF/M6/M6_Protocolo_CreditCard_Grupo28.docx",
+    "sha256": "fdc67f976eca989f317650e2c77a109db0d0ccac6a79123a295ac8cd8fcb0d72"
+  },
+  "checks": {
+    "unit_tests_passed": 4,
+    "config_and_evidence_consistent": true,
+    "real_test_scores_computed": false,
+    "synthetic_final_seeds_evaluated": false
+  }
+}

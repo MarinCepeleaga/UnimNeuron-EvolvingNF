@@ -1,5 +1,30 @@
 # UnimNeuron: Automatic Connective Selection for Interpretable Evolving Neuro-Fuzzy Systems
 
+## Grupo 28: protocolo M6 fechado
+
+O protocolo v2.0 foi congelado em **4 de dezembro de 2026**. Inclui os seis
+cenários sintéticos para estudar drift e a validação real com Credit Card.
+
+- Guia completo: [docs/M6_PROTOCOL.md](docs/M6_PROTOCOL.md).
+- Configuração fixa: [configs/m6_protocol.json](configs/m6_protocol.json).
+- Ambiente mínimo: [requirements-m6.txt](requirements-m6.txt).
+- Evidência real: [docs/m6_real_evidence.json](docs/m6_real_evidence.json).
+- Evidência sintética: [docs/m6_synthetic_preflight.json](docs/m6_synthetic_preflight.json).
+- Identidade dos ficheiros: [docs/m6_freeze_manifest.json](docs/m6_freeze_manifest.json).
+
+Verificações técnicas, sem executar as experiências finais:
+
+```bash
+.venv/bin/python -m unittest test_creditcard_feasibility test_m6_synthetic -v
+.venv/bin/python m6_preflight.py --output results_m6/nova_verificacao_sintetica.json
+```
+
+O gerador `m6_synthetic.py` lê a configuração congelada. O preflight usa a seed
+de desenvolvimento 20261204, fora das seeds finais. O próximo passo, no M7,
+é implementar métricas, checkpoints e o executor completo conforme este guia.
+Não modificar o protocolo a partir de resultados finais: guardar uma revisão
+datada e identificar todas as experiências afetadas quando uma alteração for necessária.
+
 ## Grupo 28: verificação técnica do M6 com Credit Card
 
 O script `creditcard_feasibility.py` verifica o dataset e a viabilidade dos
@@ -59,8 +84,8 @@ preservar a precisão dos scores e avaliar a utilidade do ranking sem confundir
 a pequena amplitude com um erro de execução. Não se alteraram pesos ou
 hiperparâmetros em função destes valores.
 
-Antes de fechar o M6, registar estas escolhas e a limitação dos pesos no
-protocolo do grupo. Depois, no M7, completar avaliação, checkpoints e demo.
+Estas escolhas e a limitação dos pesos estão registadas na versão 2.0 do
+protocolo. No M7, completar avaliação, checkpoints e demo.
 
 This repository provides a **reproducible and anonymous research codebase** accompanying the paper:
 

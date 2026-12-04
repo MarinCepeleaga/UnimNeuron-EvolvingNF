@@ -1,0 +1,143 @@
+{
+  "audit": {
+    "rows": 284807,
+    "columns": 31,
+    "missing_values": 0,
+    "duplicate_rows": 1081,
+    "original_time_sorted": true,
+    "time_span_seconds": 172792.0,
+    "sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "segments": {
+      "warmup": {
+        "rows": 5000,
+        "normal": 4997,
+        "fraud": 3,
+        "first_position": 1,
+        "last_position": 5000
+      },
+      "calibration": {
+        "rows": 5000,
+        "normal": 4965,
+        "fraud": 35,
+        "first_position": 5001,
+        "last_position": 10000
+      },
+      "test": {
+        "rows": 274807,
+        "normal": 274353,
+        "fraud": 454,
+        "first_position": 10001,
+        "last_position": 284807
+      }
+    }
+  },
+  "summary": {
+    "status": "completed",
+    "final_experiment": false,
+    "total_seconds": 15.993615258000318,
+    "score_seconds": 4.633363315018414,
+    "update_seconds": 11.20625262998783,
+    "warmup_updates": 4997,
+    "calibration_updates": 4965,
+    "test_rows_viewed": 0,
+    "test_frauds_viewed": 0,
+    "rule_count": 20,
+    "rule_creations": 20,
+    "constant_class_weights": [
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655,
+      0.034482758620689655
+    ]
+  },
+  "thresholds": {
+    "activation": {
+      "threshold": 0.4827592328373327,
+      "calibration_fpr": 0.00986908358509567,
+      "min": 0.48275862068965514,
+      "max": 0.48283354935430634,
+      "unique_scores": 4713
+    },
+    "distance": {
+      "threshold": 1.438883437987534,
+      "calibration_fpr": 0.00986908358509567,
+      "min": 0.13042895386791567,
+      "max": 2.097500611204111,
+      "unique_scores": 4951
+    },
+    "hst": {
+      "threshold": 0.9830982387475539,
+      "calibration_fpr": 0.00986908358509567,
+      "min": 0.5715851272015655,
+      "max": 0.9937283757338552,
+      "unique_scores": 4481
+    }
+  },
+  "run_config": {
+    "purpose": "M6 feasibility only; no tuning",
+    "seed": 11,
+    "smoke_test_rows": 0,
+    "methods": "all",
+    "unimneuron": {
+      "alpha_add": 0.3,
+      "tau_merge": 0.7,
+      "lambda_sim": 0.5,
+      "buffer_size_similarity": 200,
+      "buffer_size_separability": 200,
+      "max_rules": null,
+      "e": 0.5,
+      "act_min_update": 0.3,
+      "dist_safe_factor": 3.0,
+      "forget_counts": 0.99,
+      "min_rules_for_merge": 5,
+      "min_support_for_merge": 10,
+      "random_state": 11,
+      "n_features": 29,
+      "n_classes": 1
+    },
+    "hst": {
+      "n_trees": 10,
+      "height": 8,
+      "window_size": 250,
+      "seed": 11
+    },
+    "versions": {
+      "python": "3.12.3",
+      "numpy": "2.2.6",
+      "pandas": "3.1.1",
+      "river": "0.26.1"
+    },
+    "source_hashes": {
+      "/home/mart/NovaIms/Data stream Mining/UnimNeuron-EvolvingNF/creditcard_feasibility.py": "6a9a354a002865ee7aee4a70ddc3c713d4ee6189802cd2d878eb968259e16f8c",
+      "ENF_UnimNeuron_Safe.py": "6fefb59646d5c1da1811ce630cfb5feb777d26727b92926f2ecb48361e68284e"
+    },
+    "git_commit": "46332f735edb0c327c000b9f531baef623a52271"
+  },
+  "interpretation": "Technical pre-freeze evidence only; real test scores not computed; no detector selected by test results.",
+  "standalone_hst_calibration_matches": true
+}
