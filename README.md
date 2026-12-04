@@ -1,5 +1,57 @@
 # UnimNeuron: Automatic Connective Selection for Interpretable Evolving Neuro-Fuzzy Systems
 
+## Group 28 · T28 implementation checkpoint (M7)
+
+`exp_anomaly_detection.py` compares the UnimNeuron rule-activation and Euclidean
+rule-distance scores with River's Half-Space Trees (HST). Both rule scores use
+the same UnimNeuron instance. Each observation is scored and checked against
+the frozen calibration thresholds before either model learns from it. Test
+labels are used to calculate metrics.
+
+Run the demo from the repository root in PowerShell, using the Python
+environment with `requirements.txt` installed. Choose fresh output paths for
+each run.
+
+```powershell
+python exp_anomaly_detection.py --synthetic stable-anomalies --seed 11 --output results_m7/demo_stable
+python exp_anomaly_detection.py --synthetic drift-anomalies --seed 11 --output results_m7/demo_drift
+python exp_anomaly_detection.py --synthetic drift-only --seed 11 --output results_m7/demo_drift_only
+python exp_anomaly_detection.py --synthetic drift-anomalies --seed 11 --method hst --output results_m7/demo_hst
+python -m unittest -v test_creditcard_feasibility test_exp_anomaly_detection
+```
+
+The three synthetic scenarios share normal warm-up and calibration data. The
+two scenarios with anomalies also share their anomaly observations and
+positions. The three test phases have 1,000 observations each. The two
+anomaly scenarios have 20 clearly separated injected anomalies per phase.
+The stable comparison uses the same phase boundaries with zero shift.
+Compare phase-specific false-alarm rates across the three runs and use the
+drift-only run to see how the methods behave when all observations are normal.
+This configuration is for demo and development. Freeze the synthetic settings
+for the final study before evaluating the planned runs.
+
+For the full chronological Credit Card evaluation, put the original CSV in
+`data/creditcard.csv` and use the M6 protocol:
+
+```powershell
+python exp_anomaly_detection.py --csv data/creditcard.csv --seed 11 --output results_m7/creditcard_11
+```
+
+This command runs one seed. Use `--method hst` for the additional HST seeds
+specified in M6. If River already cached the original dataset, you can pass
+that CSV path to `--csv` directly. Real-data checkpoints are at 10,000 test
+transactions and the end of the stream. The CSV's time field orders
+transactions and supports temporal analysis. The Credit Card data has no
+annotated drift phases.
+
+Each run saves `config.json`, `calibration_scores.csv`, `thresholds.json`,
+`scores.csv.gz`, `metrics.csv`, `checkpoints.csv`, and `summary.json`.
+The summary marks a completed run. The metric tables give average precision
+(AP), precision, recall, F1, false-alarm rate, confusion counts, and separate
+scoring and update times. The UnimNeuron update times are shared across its
+two score rows. The rule columns give end-of-window rule count and the number
+and rate of rule creations. Blank cells indicate metrics that do not apply.
+
 ## Grupo 28: verificação técnica do M6 com Credit Card
 
 O script `creditcard_feasibility.py` verifica o dataset e a viabilidade dos

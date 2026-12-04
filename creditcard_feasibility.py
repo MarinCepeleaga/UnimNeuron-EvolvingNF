@@ -26,13 +26,14 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def load_data(path):
+def load_data(path, *, allow_missing_features=False):
     df = pd.read_csv(path)
     if set(df.columns) != set(FEATURES + ["Time", "Class"]):
         raise ValueError("Unexpected CSV schema")
     if len(df) <= 10000 or not df.Class.isin([0, 1]).all():
         raise ValueError("Insufficient rows or invalid labels")
-    if not np.isfinite(df.to_numpy(dtype=float)).all():
+    required = df[["Time", "Class"]] if allow_missing_features else df
+    if not np.isfinite(required.to_numpy(dtype=float)).all() or np.isinf(df.to_numpy(dtype=float)).any():
         raise ValueError("Missing/non-finite data: review before continuing")
     if (df.Amount < 0).any():
         raise ValueError("Negative Amount")
@@ -62,13 +63,17 @@ def raw_features(df):
 class FrozenScaler:
     def __init__(self, warm_normal):
         x = raw_features(warm_normal)
-        self.median = np.median(x, axis=0)
-        self.scale = np.subtract(*np.percentile(x, [75, 25], axis=0))
-        self.scale = np.where(self.scale == 0, x.std(axis=0), self.scale)
+        if not len(x) or np.isnan(x).all(axis=0).any():
+            raise ValueError("Warm-up needs at least one valid normal value for every feature")
+        self.median = np.nanmedian(x, axis=0)
+        self.scale = np.subtract(*np.nanpercentile(x, [75, 25], axis=0))
+        self.scale = np.where(self.scale == 0, np.nanstd(x, axis=0), self.scale)
         self.scale = np.where(self.scale == 0, 1., self.scale)
 
     def transform(self, frame):
-        return .5 + np.arctan((raw_features(frame) - self.median) / self.scale) / np.pi
+        x = raw_features(frame)
+        x = np.where(np.isnan(x), self.median, x)
+        return .5 + np.arctan((x - self.median) / self.scale) / np.pi
 
 
 class RuleDetector(EvolvingNeuroFuzzyUnimSafe):
@@ -81,16 +86,44 @@ class RuleDetector(EvolvingNeuroFuzzyUnimSafe):
         super()._create_rule(*args, **kwargs)
         self.rules_created += 1
 
-    def scores(self, x):
+    def activation_score(self, x):
         if not self.rules:
             raise RuntimeError("Warm-up must create rules before scoring")
         activations, _ = self._compute_rule_activations_and_dists(x)
+        return float(1 - activations.max())
+
+    def distance_score(self, x):
         # Original internal distance is Chebyshev; M6 explicitly proposes Euclidean.
         centers = np.stack([r.center for r in self.rules])
-        return float(1 - activations.max()), float(np.linalg.norm(centers - x, axis=1).min())
+        return float(np.linalg.norm(centers - x, axis=1).min())
+
+    def scores(self, x):
+        return self.activation_score(x), self.distance_score(x)
 
     def learn(self, x):
         self.partial_fit(x.reshape(1, -1), np.array([0]))
+
+
+def model_configs(n_features, seed):
+    unim = {k: v.default for k, v in inspect.signature(EvolvingNeuroFuzzyUnimSafe).parameters.items()
+            if v.default is not inspect.Parameter.empty}
+    unim.update(n_features=n_features, n_classes=1, random_state=seed)
+    hst = dict(n_trees=10, height=8, window_size=250, seed=seed)
+    return unim, hst
+
+
+def calibration_diagnostics(scores):
+    if scores.empty:
+        raise ValueError("No normal observations available for threshold calibration")
+    diagnostics = {}
+    for name in scores:
+        values = scores[name]
+        threshold = float(np.quantile(values, .99, method="higher"))
+        diagnostics[name] = dict(threshold=threshold,
+            calibration_fpr=float((values > threshold).mean()),
+            min=float(values.min()), max=float(values.max()),
+            unique_scores=int(values.nunique()))
+    return diagnostics
 
 
 def run(args):
@@ -103,10 +136,7 @@ def run(args):
     scaler = FrozenScaler(warm)
     save(out / "preprocessing.json", dict(features=FEATURES, median=scaler.median.tolist(),
          scale=scaler.scale.tolist(), amount="log1p", mapping="0.5 + atan(z)/pi"))
-    defaults = {k: v.default for k, v in inspect.signature(EvolvingNeuroFuzzyUnimSafe).parameters.items()
-                if v.default is not inspect.Parameter.empty}
-    defaults.update(n_features=29, n_classes=1, random_state=args.seed)
-    hst_config = dict(n_trees=10, height=8, window_size=250, seed=args.seed)
+    defaults, hst_config = model_configs(len(FEATURES), args.seed)
     save(out / "config.json", dict(purpose="M6 feasibility only; no tuning", seed=args.seed,
         smoke_test_rows=args.test_rows, methods=args.method, unimneuron=defaults, hst=hst_config,
         versions=dict(python=platform.python_version(), numpy=np.__version__,
@@ -150,11 +180,8 @@ def run(args):
         if i % 1000 == 0:
             print(f"Calibration {i}/{len(cal)}", flush=True)
     scores = pd.DataFrame(calibration)
-    thresholds = {k: float(np.quantile(scores[k], .99, method="higher")) for k in scores}
-    diagnostics = {k: dict(threshold=thresholds[k],
-        calibration_fpr=float((scores[k] > thresholds[k]).mean()),
-        min=float(scores[k].min()), max=float(scores[k].max()),
-        unique_scores=int(scores[k].nunique())) for k in scores}
+    diagnostics = calibration_diagnostics(scores)
+    thresholds = {k: report["threshold"] for k, report in diagnostics.items()}
     save(out / "thresholds.json", diagnostics)
     # Optional test prefix is explicitly recorded as viewed development evidence.
     test = df.iloc[10000:10000 + args.test_rows]
