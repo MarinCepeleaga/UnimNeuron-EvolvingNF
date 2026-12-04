@@ -1,5 +1,67 @@
 # UnimNeuron: Automatic Connective Selection for Interpretable Evolving Neuro-Fuzzy Systems
 
+## Grupo 28: verificação técnica do M6 com Credit Card
+
+O script `creditcard_feasibility.py` verifica o dataset e a viabilidade dos
+scores de anomalia. É uma experiência preliminar, não a avaliação final nem
+uma substituição dos experimentos sintéticos necessários para estudar drift.
+Executar na raiz deste repositório, com o CSV original em `data/creditcard.csv`:
+
+```bash
+.venv/bin/python creditcard_feasibility.py --output results_m6/nova_verificacao
+.venv/bin/python -m unittest test_creditcard_feasibility -v
+```
+
+O ambiente `.venv` desta máquina já contém as dependências. Numa instalação
+nova, criar um ambiente Python e instalar `requirements.txt` antes de executar.
+Cada execução exige uma pasta de saída nova para preservar resultados anteriores.
+O CSV original e os resultados locais estão excluídos do Git.
+
+O script ordena por `Time` de forma estável e preserva duplicados. Usa os
+normais das primeiras 5 000 linhas para warm-up e os normais das 5 000 seguintes
+para calibração. Ajusta a transformação apenas no warm-up; extrai os scores antes
+de atualizar. A distância proposta é euclidiana, calculada no adaptador: a
+distância interna original do UnimNeuron é Chebyshev e não foi alterada.
+
+Por defeito, **não calcula scores no segmento de teste final**. A auditoria
+conta os seus rótulos para verificar a divisão. A opção `--test-rows N` permite
+um teste técnico explícito sobre um prefixo de até 10 000 transações; se usada,
+esse prefixo fica registado como observado, não devendo orientar ajustes do modelo.
+Não há cálculo de AP nem conclusão de eficácia nesta verificação preliminar.
+
+Para verificar a baseline independentemente:
+
+```bash
+.venv/bin/python creditcard_feasibility.py --method hst --output results_m6/nova_baseline
+```
+
+Os ficheiros JSON guardam auditoria, SHA-256, parâmetros de pré-processamento,
+configuração dos modelos, versões, hashes do código, limiares e resumo técnico.
+Se houver teste de um prefixo, também guardam os scores e alertas desse prefixo.
+Os tempos são agregados nesta verificação; a avaliação final deve separar os
+custos por método e implementar as métricas e checkpoints do M6.
+
+### Verificação realizada em 4 de dezembro de 2026
+
+- 284 807 linhas, 31 colunas; 492 fraudes; sem valores em falta ou infinitos.
+- Sequência original já ordenada por `Time`; 1 081 linhas duplicadas preservadas.
+- Warm-up: 4 997 normais e 3 fraudes excluídas.
+- Calibração: 4 965 normais e 35 fraudes excluídas.
+- Teste reservado: 274 807 transações, incluindo 454 fraudes.
+- Seed 11: warm-up e calibração concluídos em aproximadamente 16 segundos nesta
+  máquina; 20 regras finais; scores finitos; zero transações de teste pontuadas.
+- Taxa de falsos alarmes na calibração: cerca de 0,987% em cada score.
+
+Risco observado: com a classe constante, os pesos das 29 features ficam em
+1/29. O score de ativação variou apenas entre aproximadamente 0,48275862 e
+0,48283355 na calibração. Isto não prova incapacidade de deteção, mas exige
+preservar a precisão dos scores e avaliar a utilidade do ranking sem confundir
+a pequena amplitude com um erro de execução. Não se alteraram pesos ou
+hiperparâmetros em função destes valores.
+
+Antes de fechar o M6, registar estas escolhas e a limitação dos pesos no
+protocolo do grupo. Depois, no M7, completar avaliação, checkpoints e demo.
+
 This repository provides a **reproducible and anonymous research codebase** accompanying the paper:
 
 > *UnimNeuron: Automatic Connective Selection for Interpretable Evolving Neuro-Fuzzy Rules*

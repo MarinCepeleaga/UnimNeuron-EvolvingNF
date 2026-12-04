@@ -205,3 +205,8 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local dataset and transaction-level feasibility outputs
+/data/*.csv
+/data/*.zip
+/results_m6/
