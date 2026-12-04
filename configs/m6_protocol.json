@@ -1,0 +1,247 @@
+{
+  "protocol_id": "M6-T28-v2.0",
+  "status": "frozen",
+  "frozen_on": "2026-12-04",
+  "scope": "Synthetic drift experiment plus real credit-card validation; no final results inspected",
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55,
+    66,
+    77,
+    88,
+    99,
+    110
+  ],
+  "development_seed": 20261204,
+  "creditcard": {
+    "path": "data/creditcard.csv",
+    "sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "rows": 284807,
+    "features": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount"
+    ],
+    "sort": "Time ascending, stable original order for ties",
+    "duplicates": "preserve",
+    "warmup_rows": 5000,
+    "calibration_rows": 5000,
+    "clean_initial_segments": true,
+    "test": "all remaining rows, no resampling",
+    "anomaly_label": 1,
+    "checkpoint_test_rows": 10000
+  },
+  "synthetic": {
+    "features": [
+      "x1",
+      "x2"
+    ],
+    "warmup_rows": 1000,
+    "calibration_rows": 2000,
+    "phase_rows": 9000,
+    "phase_names": [
+      "stable",
+      "transition",
+      "post"
+    ],
+    "normal_std": 0.05,
+    "initial_mean": [
+      0.3,
+      0.3
+    ],
+    "final_mean": [
+      0.5,
+      0.5
+    ],
+    "drift": "linear mean interpolation, including both endpoints, only in transition",
+    "anomalies_per_phase": 90,
+    "shifts": {
+      "none": [
+        0.0,
+        0.0
+      ],
+      "easy": [
+        0.3,
+        0.3
+      ],
+      "hard": [
+        0.1,
+        0.0
+      ]
+    },
+    "scenarios": [
+      {
+        "name": "stable_none",
+        "drift": false,
+        "anomaly": "none"
+      },
+      {
+        "name": "stable_easy",
+        "drift": false,
+        "anomaly": "easy"
+      },
+      {
+        "name": "stable_hard",
+        "drift": false,
+        "anomaly": "hard"
+      },
+      {
+        "name": "drift_none",
+        "drift": true,
+        "anomaly": "none"
+      },
+      {
+        "name": "drift_easy",
+        "drift": true,
+        "anomaly": "easy"
+      },
+      {
+        "name": "drift_hard",
+        "drift": true,
+        "anomaly": "hard"
+      }
+    ],
+    "rng": "numpy.Generator(PCG64(SeedSequence([seed, channel])))",
+    "rng_channels": {
+      "normal_noise": 0,
+      "anomaly_positions": 1
+    },
+    "pairing": "same Gaussian residuals and anomaly positions across matching seed scenarios",
+    "checkpoint_test_rows": 1000
+  },
+  "preprocessing": {
+    "amount": "log1p, creditcard only",
+    "fit": "normal warm-up only",
+    "center": "median",
+    "scale": "IQR with linear quantiles; if zero population std ddof=0; if zero 1",
+    "mapping": "0.5 + arctan((x-center)/scale)/pi",
+    "frozen": true,
+    "missing": "abort current validated dataset if missing/non-finite; document correction before rerun",
+    "precision": "float64, no rounding before metrics or thresholds"
+  },
+  "models": {
+    "unimneuron": {
+      "class": "EvolvingNeuroFuzzyUnimSafe",
+      "kwargs": {
+        "alpha_add": 0.3,
+        "tau_merge": 0.7,
+        "lambda_sim": 0.5,
+        "buffer_size_similarity": 200,
+        "buffer_size_separability": 200,
+        "max_rules": null,
+        "e": 0.5,
+        "act_min_update": 0.3,
+        "dist_safe_factor": 3.0,
+        "forget_counts": 0.99,
+        "min_rules_for_merge": 5,
+        "min_support_for_merge": 10,
+        "n_classes": 1
+      },
+      "n_features": "29 creditcard, 2 synthetic",
+      "dummy_class": 0,
+      "random_state": "replicate seed, implementation currently deterministic",
+      "score_activation": "1 - max(rule activation)",
+      "score_distance": "min Euclidean distance to rule centers after preprocessing",
+      "updates": "one shared update for both scores per observation"
+    },
+    "hst": {
+      "n_trees": 10,
+      "height": 8,
+      "window_size": 250,
+      "seed": "replicate seed"
+    }
+  },
+  "online": {
+    "order": "transform, score, alert, update",
+    "calibration_update": true,
+    "test_update": "all observations irrespective of label or alert",
+    "threshold_quantile": 0.99,
+    "quantile_method": "higher",
+    "alert_comparison": ">",
+    "threshold_frozen": true
+  },
+  "metrics": {
+    "primary": "average precision: grouped distinct score thresholds, sum(delta recall * precision), not trapezoidal area",
+    "secondary": [
+      "precision",
+      "recall",
+      "F1",
+      "FPR",
+      "TP",
+      "FP",
+      "TN",
+      "FN"
+    ],
+    "undefined": "null if denominator zero; AP null if no positives",
+    "checkpoints": "cumulative and non-overlapping windows; include final short window",
+    "rule_count": "after update at checkpoint",
+    "rule_creation_rate": "actual creations divided by observations in window",
+    "timing": "per-model scoring and update separately; shared UnimNeuron update counted once; exclude I/O and metrics"
+  },
+  "repetitions": {
+    "synthetic": "6 scenarios x 10 seeds; each run yields 3 scores, 2 model instances",
+    "real": "10 HST seeds and 1 deterministic UnimNeuron run on the identical chronological stream"
+  },
+  "statistics": {
+    "summary": "mean and sample SD ddof=1; do not aggregate datasets/scenarios",
+    "bootstrap": {
+      "unit": "paired synthetic seed",
+      "n_resamples": 10000,
+      "seed": 424242,
+      "ci_percentiles": [
+        2.5,
+        97.5
+      ],
+      "quantile_method": "linear"
+    },
+    "contrasts": [
+      "AP: each UnimNeuron score minus HST, in each of 4 anomaly scenarios",
+      "FPR transition: each UnimNeuron score minus HST in drift_none",
+      "FPR transition: drift_none minus stable_none, separately for all 3 scores"
+    ],
+    "inference": "descriptive pointwise intervals, not simultaneous; no p-values or global winner claim",
+    "real": "descriptive only; random seeds do not represent independent datasets"
+  },
+  "execution": {
+    "parallel_runs": false,
+    "max_seconds_per_run": 3600,
+    "on_timeout": "save incomplete status and processed position; exclude from complete metrics; no truncated result as complete",
+    "on_failure": "record error; no silent skip or seed replacement; rerun identical config after technical correction",
+    "on_resource_shortfall": "versioned amendment for every affected run; no parameter or seed selection by accuracy"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.2.6",
+    "pandas": "3.1.1",
+    "river": "0.26.1"
+  }
+}

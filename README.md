@@ -27,8 +27,8 @@ anomaly scenarios have 20 clearly separated injected anomalies per phase.
 The stable comparison uses the same phase boundaries with zero shift.
 Compare phase-specific false-alarm rates across the three runs and use the
 drift-only run to see how the methods behave when all observations are normal.
-This configuration is for demo and development. Freeze the synthetic settings
-for the final study before evaluating the planned runs.
+This configuration is for demo and development. The final study uses the
+separate [frozen M6 protocol](docs/M6_PROTOCOL.md).
 
 For the full chronological Credit Card evaluation, put the original CSV in
 `data/creditcard.csv` and use the M6 protocol:
@@ -51,6 +51,31 @@ The summary marks a completed run. The metric tables give average precision
 scoring and update times. The UnimNeuron update times are shared across its
 two score rows. The rule columns give end-of-window rule count and the number
 and rate of rule creations. Blank cells indicate metrics that do not apply.
+
+## Grupo 28: protocolo M6 fechado
+
+O protocolo v2.0 foi congelado em **4 de dezembro de 2026**. Inclui os seis
+cenários sintéticos para estudar drift e a validação real com Credit Card.
+
+- Guia completo: [docs/M6_PROTOCOL.md](docs/M6_PROTOCOL.md).
+- Configuração fixa: [configs/m6_protocol.json](configs/m6_protocol.json).
+- Ambiente mínimo: [requirements-m6.txt](requirements-m6.txt).
+- Evidência real: [docs/m6_real_evidence.json](docs/m6_real_evidence.json).
+- Evidência sintética: [docs/m6_synthetic_preflight.json](docs/m6_synthetic_preflight.json).
+- Identidade dos ficheiros: [docs/m6_freeze_manifest.json](docs/m6_freeze_manifest.json).
+
+Verificações técnicas, sem executar as experiências finais:
+
+```bash
+.venv/bin/python -m unittest test_creditcard_feasibility test_m6_synthetic -v
+.venv/bin/python m6_preflight.py --output results_m6/nova_verificacao_sintetica.json
+```
+
+O gerador `m6_synthetic.py` lê a configuração congelada. O preflight usa a seed
+de desenvolvimento 20261204, fora das seeds finais. O protótipo do M7
+demonstra as métricas e os checkpoints num cenário de desenvolvimento.
+Não modificar o protocolo a partir de resultados finais: guardar uma revisão
+datada e identificar todas as experiências afetadas quando uma alteração for necessária.
 
 ## Grupo 28: verificação técnica do M6 com Credit Card
 
@@ -111,8 +136,8 @@ preservar a precisão dos scores e avaliar a utilidade do ranking sem confundir
 a pequena amplitude com um erro de execução. Não se alteraram pesos ou
 hiperparâmetros em função destes valores.
 
-Antes de fechar o M6, registar estas escolhas e a limitação dos pesos no
-protocolo do grupo. Depois, no M7, completar avaliação, checkpoints e demo.
+Estas escolhas e a limitação dos pesos estão registadas na versão 2.0 do
+protocolo. No M7, completar avaliação, checkpoints e demo.
 
 This repository provides a **reproducible and anonymous research codebase** accompanying the paper:
 

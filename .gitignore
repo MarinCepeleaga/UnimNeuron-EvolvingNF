@@ -215,3 +215,5 @@ __marimo__/
 /results_exp2/
 results_exp3/
 
+# Word owner files
+~$*.docx
