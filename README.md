@@ -1,5 +1,49 @@
 # UnimNeuron: Automatic Connective Selection for Interpretable Evolving Neuro-Fuzzy Systems
 
+## Group 28 · T28 final experiments
+
+The final runner loads [M6 v2.0](docs/M6_PROTOCOL.md) and its
+[frozen configuration](configs/m6_protocol.json). It runs six synthetic
+scenarios on ten seeds, followed by one Credit Card UnimNeuron run and ten
+Credit Card HST runs. Each run starts with fresh models and uses the frozen
+warm-up, calibration and test order. The runner checks the original Credit
+Card CSV against the SHA-256 in the protocol.
+
+From the repository root in an environment using Python 3.13.2:
+
+```powershell
+python -m pip install -r requirements-final.txt
+python -m unittest -q test_creditcard_feasibility test_m6_synthetic test_exp_anomaly_detection test_exp_frozen_protocol test_analyze_frozen_protocol
+python exp_frozen_protocol.py --pilot --output results_final/pilot_verification
+python exp_frozen_protocol.py --csv data/creditcard.csv --output results_final/t28_m6_v2
+python analyze_frozen_protocol.py --batch results_final/t28_m6_v2 --output results_final/t28_m6_v2/analysis
+```
+
+Pass the original CSV's existing path to `--csv` if it is already in River's
+cache. The pilot command runs four scenarios using development seed
+`20261204`. The final batch uses the ten seeds in the protocol. To continue
+an interrupted batch, repeat its command with `--resume`. Each attempt records
+its status, last processed position and error, if any. Completed attempts
+are reused when the protocol, source and environment identity match.
+
+The batch manifest records the environment, hardware, commit and source
+hashes. The analysis verifies the completed attempts and their output hashes
+before generating per-run metrics, mean and sample SD, paired differences
+with pointwise descriptive bootstrap intervals, and paper figures. FPR and
+AP are stored as proportions in the CSVs. The timing table records scoring
+per score and updating per model. The Credit Card file and per-observation
+results are local. Archive the analysis tables and figures used in the paper
+alongside the code snapshot.
+
+| Analysis output | Contents |
+|---|---|
+| `run_metrics.csv`, `run_checkpoints.csv` | Predictive and structural results by run, phase and checkpoint. |
+| `synthetic_summary.csv`, `creditcard_summary.csv` | Sample size, mean and sample SD for each metric. Blank entries cover undefined values or SDs based on fewer than two observations. |
+| `paired_contrasts.csv` | The 13 contrasts specified in M6, including difference estimates and pointwise 95% descriptive intervals. |
+| `paired_differences_by_seed.csv`, `bootstrap_indices.npy` | The paired values and the common resampling indices used for every interval. |
+| `timing_summary.csv` | Scoring and update costs in microseconds per test observation, with the shared UnimNeuron update counted once. |
+| PDF and PNG figures | Synthetic ranking, false alarms, rule growth, and cumulative Credit Card ranking. |
+
 ## Group 28 · T28 implementation checkpoint (M7)
 
 `exp_anomaly_detection.py` compares the UnimNeuron rule-activation and Euclidean
@@ -30,8 +74,9 @@ drift-only run to see how the methods behave when all observations are normal.
 This configuration is for demo and development. The final study uses the
 separate [frozen M6 protocol](docs/M6_PROTOCOL.md).
 
-For the full chronological Credit Card evaluation, put the original CSV in
-`data/creditcard.csv` and use the M6 protocol:
+The M7 runner can also process a chronological Credit Card stream for
+development. Use the final runner above for the frozen checksum and batch
+schedule.
 
 ```powershell
 python exp_anomaly_detection.py --csv data/creditcard.csv --seed 11 --output results_m7/creditcard_11

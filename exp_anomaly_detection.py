@@ -65,10 +65,10 @@ def creditcard_stream(path):
 
 
 class OnlineDetectors:
-    def __init__(self, features, method, seed):
+    def __init__(self, features, method, seed, *, configs=None, rule_detector=RuleDetector):
         self.features = features
-        unim_config, hst_config = model_configs(len(features), seed)
-        self.unim = RuleDetector(**unim_config) if method != "hst" else None
+        unim_config, hst_config = model_configs(len(features), seed) if configs is None else configs
+        self.unim = rule_detector(**unim_config) if method != "hst" else None
         self.scorers = {}
         self.learners = {}
         self.config = {}
@@ -89,15 +89,17 @@ class OnlineDetectors:
             inputs["hst"] = dict(zip(self.features, x))
         return inputs
 
-    def warm_up(self, rows):
+    def warm_up(self, rows, *, on_update=None):
         if "hst" in self.learners and len(rows) < self.config["hst"]["window_size"]:
             raise ValueError("Warm-up must cover at least one full HST window")
-        for x in rows:
+        for index, x in enumerate(rows):
             inputs = self.inputs(x)
             for name, learn in self.learners.items():
                 learn(inputs[name])
+            if on_update is not None:
+                on_update(index)
 
-    def process(self, rows, thresholds=None):
+    def process(self, rows, thresholds=None, *, on_update=None):
         """Record all scores and alerts before updating either model once."""
         columns = {}
         for name in self.scorers:
@@ -130,6 +132,8 @@ class OnlineDetectors:
             if self.unim is not None:
                 columns["rule_count"][index] = self.unim.n_rules_
                 columns["rule_created"][index] = self.unim.rules_created - prior_creations
+            if on_update is not None:
+                on_update(index)
         return pd.DataFrame(columns)
 
 
