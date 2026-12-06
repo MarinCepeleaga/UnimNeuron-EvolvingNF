@@ -44,6 +44,23 @@ alongside the code snapshot.
 | `timing_summary.csv` | Scoring and update costs in microseconds per test observation, with the shared UnimNeuron update counted once. |
 | PDF and PNG figures | Synthetic ranking, false alarms, rule growth, and cumulative Credit Card ranking. |
 
+## Group 28 · M8 report
+
+The [M8 reproduction guide](docs/m8/README.md) records the report command,
+references, environment change and implementation limitations. Generate the
+standalone report and its evidence archive from the unchanged final batch:
+
+```bash
+python build_m8_report.py --batch results_final/t28_m6_v2_20261206 --output "../PDF/M8/M8_progress_report.tex"
+```
+
+The builder verifies batch and analysis hashes and generates the three tables
+and numerical findings from the saved CSVs. The evaluated configuration has
+no effective merging or pruning, and the constant dummy class keeps feature
+weights uniform. These limitations are disclosed without modifying the
+experimental implementation. PDF compilation and pagination must be verified
+before submission; see the reproduction guide for the current compiler issue.
+
 ## Group 28 · T28 implementation checkpoint (M7)
 
 `exp_anomaly_detection.py` compares the UnimNeuron rule-activation and Euclidean
