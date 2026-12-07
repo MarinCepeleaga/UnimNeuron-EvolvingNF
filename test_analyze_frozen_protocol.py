@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from analyze_frozen_protocol import load_final, paired_results, summary, timing_results
-from creditcard_feasibility import save
+from experiment_io import save
 from m6_synthetic import load_protocol
 
 

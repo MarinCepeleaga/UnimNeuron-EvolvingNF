@@ -10,13 +10,12 @@ import numpy as np
 import pandas as pd
 import river
 import sklearn
-from river.anomaly import HalfSpaceTrees
-from sklearn.metrics import average_precision_score
 
-from creditcard_feasibility import (
-    FEATURES, FrozenScaler, RuleDetector, calibration_diagnostics, digest,
-    load_data, model_configs, save,
-)
+from anomaly_detection import OnlineDetectors, calibration_diagnostics
+from anomaly_metrics import checkpoint_metrics, predictive_metrics as predictive_metrics, summarize
+from creditcard_data import FEATURES, FrozenScaler, load_data
+from experiment_io import digest, save
+
 
 SCENARIOS = ("stable-anomalies", "drift-anomalies", "drift-only")
 PHASES = ("stable", "transition", "post_drift")
@@ -64,119 +63,6 @@ def creditcard_stream(path):
     return scaler.transform(warm), scaler.transform(calibration), scaler.transform(test), metadata, FEATURES, config
 
 
-class OnlineDetectors:
-    def __init__(self, features, method, seed, *, configs=None, rule_detector=RuleDetector):
-        self.features = features
-        unim_config, hst_config = model_configs(len(features), seed) if configs is None else configs
-        self.unim = rule_detector(**unim_config) if method != "hst" else None
-        self.scorers = {}
-        self.learners = {}
-        self.config = {}
-        if self.unim is not None:
-            self.scorers["activation"] = ("unimneuron", self.unim.activation_score)
-            self.scorers["distance"] = ("unimneuron", self.unim.distance_score)
-            self.learners["unimneuron"] = self.unim.learn
-            self.config["unimneuron"] = unim_config
-        if method != "unimneuron":
-            hst = HalfSpaceTrees(**hst_config)
-            self.scorers["hst"] = ("hst", hst.score_one)
-            self.learners["hst"] = hst.learn_one
-            self.config["hst"] = hst_config
-
-    def inputs(self, x):
-        inputs = {"unimneuron": x}
-        if "hst" in self.learners:
-            inputs["hst"] = dict(zip(self.features, x))
-        return inputs
-
-    def warm_up(self, rows, *, on_update=None):
-        if "hst" in self.learners and len(rows) < self.config["hst"]["window_size"]:
-            raise ValueError("Warm-up must cover at least one full HST window")
-        for index, x in enumerate(rows):
-            inputs = self.inputs(x)
-            for name, learn in self.learners.items():
-                learn(inputs[name])
-            if on_update is not None:
-                on_update(index)
-
-    def process(self, rows, thresholds=None, *, on_update=None):
-        """Record all scores and alerts before updating either model once."""
-        columns = {}
-        for name in self.scorers:
-            columns[name] = np.empty(len(rows))
-            columns[name + "_score_seconds"] = np.empty(len(rows))
-            if thresholds is not None:
-                columns[name + "_alert"] = np.empty(len(rows), dtype=int)
-        for name in self.learners:
-            columns[name + "_update_seconds"] = np.empty(len(rows))
-        if self.unim is not None:
-            columns["rule_count"] = np.empty(len(rows), dtype=int)
-            columns["rule_created"] = np.empty(len(rows), dtype=int)
-
-        for index, x in enumerate(rows):
-            inputs = self.inputs(x)
-            for name, (learner, score) in self.scorers.items():
-                start = perf_counter()
-                value = score(inputs[learner])
-                columns[name + "_score_seconds"][index] = perf_counter() - start
-                if not np.isfinite(value):
-                    raise ValueError(f"{name} returned a non-finite score at segment row {index + 1}")
-                columns[name][index] = value
-                if thresholds is not None:
-                    columns[name + "_alert"][index] = value > thresholds[name]
-            prior_creations = self.unim.rules_created if self.unim is not None else 0
-            for name, learn in self.learners.items():
-                start = perf_counter()
-                learn(inputs[name])
-                columns[name + "_update_seconds"][index] = perf_counter() - start
-            if self.unim is not None:
-                columns["rule_count"][index] = self.unim.n_rules_
-                columns["rule_created"][index] = self.unim.rules_created - prior_creations
-            if on_update is not None:
-                on_update(index)
-        return pd.DataFrame(columns)
-
-
-def predictive_metrics(labels, scores, alerts):
-    positive = labels == 1
-    alerted = alerts == 1
-    tp = int((positive & alerted).sum())
-    fp = int((~positive & alerted).sum())
-    fn = int(positive.sum()) - tp
-    tn = len(labels) - tp - fp - fn
-    f1_denominator = 2 * tp + fp + fn
-    return dict(
-        positives=tp + fn, prevalence=(tp + fn) / len(labels),
-        ap=float(average_precision_score(labels, scores)) if tp + fn else None,
-        precision=tp / (tp + fp) if tp + fp else None,
-        recall=tp / (tp + fn) if tp + fn else None,
-        f1=2 * tp / f1_denominator if f1_denominator else None,
-        false_alarm_rate=fp / (fp + tn) if fp + tn else None,
-        tp=tp, fp=fp, tn=tn, fn=fn,
-    )
-
-
-def summarize(block, scope, scorers):
-    for name, (learner, _) in scorers.items():
-        metrics = dict(scope=scope, method=name, rows=len(block),
-                       first_position=int(block.position.iloc[0]), last_position=int(block.position.iloc[-1]))
-        metrics.update(predictive_metrics(block.label, block[name], block[name + "_alert"]))
-        metrics.update(score_seconds=float(block[name + "_score_seconds"].sum()),
-                       update_model=learner, update_seconds=float(block[learner + "_update_seconds"].sum()))
-        if learner == "unimneuron":
-            created = int(block.rule_created.sum())
-            metrics.update(rule_count=int(block.rule_count.iloc[-1]),
-                           rule_creations=created, rule_creation_rate=created / len(block))
-        yield metrics
-
-
-def checkpoint_metrics(rows, size, scorers):
-    for start in range(0, len(rows), size):
-        end = min(start + size, len(rows))
-        yield from summarize(rows.iloc[start:end], "window", scorers)
-        yield from summarize(rows.iloc[:end], "cumulative", scorers)
-
-
 def run(args):
     if args.synthetic:
         warm, calibration, test, metadata, features, data_config = synthetic_stream(args.synthetic, args.seed)
@@ -195,6 +81,8 @@ def run(args):
 
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
+    sources = (Path(__file__).name, "creditcard_data.py", "anomaly_detection.py",
+               "anomaly_metrics.py", "experiment_io.py", "ENF_UnimNeuron_Safe.py")
     save(out / "config.json", dict(
         **data_config, seed=args.seed, features=features, models=detectors.config,
         warmup_rows=len(warm), calibration_rows=len(calibration), test_rows=len(test),
@@ -203,8 +91,7 @@ def run(args):
         versions=dict(python=platform.python_version(), numpy=np.__version__, pandas=pd.__version__,
                       river=river.__version__, sklearn=sklearn.__version__),
         git_commit=commit,
-        source_hashes={name: digest(source / name) for name in
-                       [Path(__file__).name, "creditcard_feasibility.py", "ENF_UnimNeuron_Safe.py"]},
+        source_hashes={name: digest(source / name) for name in sources},
     ))
     start = perf_counter()
     detectors.warm_up(warm)

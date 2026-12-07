@@ -3,8 +3,10 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from creditcard_feasibility import FEATURES, FrozenScaler
-from exp_anomaly_detection import OnlineDetectors, checkpoint_metrics, predictive_metrics, synthetic_stream
+from anomaly_detection import OnlineDetectors
+from anomaly_metrics import checkpoint_metrics, predictive_metrics
+from creditcard_data import FEATURES, FrozenScaler
+from exp_anomaly_detection import synthetic_stream
 
 
 class AnomalyExperimentTests(unittest.TestCase):

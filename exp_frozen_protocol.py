@@ -4,7 +4,6 @@ import argparse
 from dataclasses import asdict, dataclass
 import hashlib
 from importlib.metadata import distributions
-import json
 import os
 from pathlib import Path
 import platform
@@ -18,16 +17,19 @@ import psutil
 import river
 import sklearn
 
-from creditcard_feasibility import FEATURES, FrozenScaler, calibration_diagnostics, digest, load_data, save
-from exp_anomaly_detection import OnlineDetectors, checkpoint_metrics, summarize
+from anomaly_detection import OnlineDetectors, calibration_diagnostics
+from anomaly_metrics import checkpoint_metrics, summarize
+from creditcard_data import FEATURES, FrozenScaler, load_data
+from experiment_io import atomic_save, digest, read_json, save
 from frozen_rule_detector import FrozenRuleDetector
 from m6_synthetic import CONFIG_PATH, fit_transform_parameters, generate_stream, load_protocol, transform
 
 ROOT = Path(__file__).resolve().parent
 PILOT_SCENARIOS = {"stable_none", "drift_none", "stable_easy", "drift_easy"}
 SOURCE_FILES = (
-    "exp_frozen_protocol.py", "m6_synthetic.py", "exp_anomaly_detection.py",
-    "creditcard_feasibility.py", "frozen_rule_detector.py", "ENF_UnimNeuron_Safe.py",
+    "exp_frozen_protocol.py", "m6_synthetic.py", "creditcard_data.py",
+    "anomaly_detection.py", "anomaly_metrics.py", "experiment_io.py",
+    "frozen_rule_detector.py", "ENF_UnimNeuron_Safe.py",
 )
 
 
@@ -111,16 +113,6 @@ def frozen_creditcard(source, spec):
     return Stream(scaler.transform(warmup), scaler.transform(calibration), scaler.transform(test),
                   warmup.index.to_numpy() + 1, calibration.index.to_numpy() + 1,
                   meta, spec["features"], config)
-
-
-def atomic_save(path, document):
-    temp = path.with_suffix(".tmp")
-    save(temp, document)
-    temp.replace(path)
-
-
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def find_complete(folder):

@@ -8,7 +8,8 @@ from time import perf_counter
 import numpy as np
 from river.anomaly import HalfSpaceTrees
 
-from creditcard_feasibility import RuleDetector, digest, save
+from anomaly_detection import RuleDetector
+from experiment_io import digest, save
 from m6_synthetic import (CONFIG_PATH, fit_transform_parameters, generate_stream,
                           load_protocol, transform)
 
@@ -62,7 +63,8 @@ def preflight(output):
         rules_final=uni.n_rules_, rules_created=uni.rules_created,
         elapsed_seconds=perf_counter() - t0, seed_invariance_check=True,
         source_hashes={name: digest(Path(__file__).parent / name) for name in
-            ["ENF_UnimNeuron_Safe.py", "creditcard_feasibility.py", "m6_synthetic.py", "m6_preflight.py"]})
+            ["ENF_UnimNeuron_Safe.py", "anomaly_detection.py", "experiment_io.py",
+             "m6_synthetic.py", "m6_preflight.py"]})
     save(output, result)
     print(json.dumps(result, indent=2))
 

@@ -5,8 +5,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from creditcard_feasibility import RuleDetector
-from exp_frozen_protocol import Run, checked_creditcard, frozen_synthetic, plan, read_json, run_one
+from anomaly_detection import RuleDetector
+from experiment_io import read_json
+from exp_frozen_protocol import Run, checked_creditcard, frozen_synthetic, plan, run_one
 from frozen_rule_detector import FrozenRuleDetector
 from m6_synthetic import load_protocol
 

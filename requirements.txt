@@ -1,5 +1,4 @@
-# UnimNeuron-EvolvingNF
-# Dependencies identified from Python imports and README.
+# Original classification benchmarks and the M7 development demo.
 # Recommended: Python 3.11 or 3.12
 
 numpy==2.2.6
@@ -13,6 +12,3 @@ evolvingfuzzysystems==0.1.5
 # Optional statistical analysis (recommended for full experiments)
 scipy
 scikit-posthocs
-
-# Local modules such as enfs_uni0_evolving.py are project files,
-# not pip packages, and should be kept next to the experiment scripts.

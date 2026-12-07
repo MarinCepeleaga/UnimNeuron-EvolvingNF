@@ -101,15 +101,6 @@ except Exception:
 # -------------------------------------------------------------------------
 # Keep imports optional to avoid breaking the experiment suite.
 
-try:
-    from evolving_nf_advanced import EvolvingNeuroFuzzyAdvanced  # optional
-
-    HAS_ENF_ADVANCED = True
-except Exception:
-    HAS_ENF_ADVANCED = False
-
- #from enfs_uni0_evolving import ENFSUni0Evolving  # optional, if you re-enable
-
 # Optional: UnimNeuron-based variants (if present in repository)
 try:
     from ENF_UnimNeuron_Safe import EvolvingNeuroFuzzyUnimSafe

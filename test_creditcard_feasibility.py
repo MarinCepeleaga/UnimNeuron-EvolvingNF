@@ -5,7 +5,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from creditcard_feasibility import FEATURES, FrozenScaler, RuleDetector
+from anomaly_detection import RuleDetector
+from creditcard_data import FEATURES, FrozenScaler
 
 
 class ProtocolTests(unittest.TestCase):

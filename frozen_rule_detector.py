@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from creditcard_feasibility import RuleDetector
+from anomaly_detection import RuleDetector
 
 
 class FrozenRuleDetector(RuleDetector):

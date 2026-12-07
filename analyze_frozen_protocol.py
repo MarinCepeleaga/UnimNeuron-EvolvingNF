@@ -10,8 +10,8 @@ from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 import numpy as np
 import pandas as pd
 
-from creditcard_feasibility import digest, save
-from exp_frozen_protocol import find_complete, plan, read_json
+from experiment_io import digest, read_json, save
+from exp_frozen_protocol import find_complete, plan
 from m6_synthetic import CONFIG_PATH, load_protocol
 
 METHODS = {"activation": "Activation", "distance": "Distance", "hst": "HST"}
