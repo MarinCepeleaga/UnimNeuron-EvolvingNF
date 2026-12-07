@@ -1,0 +1,413 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% COURSE-GUIDE: The class line above is the official IEEE conference mode.
+% COURSE-GUIDE: Do not add geometry, change margins, change columns, or redefine IEEE fonts/spacing.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Anomaly Detection with UnimNeuron Rule Signals under Concept Drift}
+
+\author{
+\IEEEauthorblockN{Guilherme Real, Marin Cepeleaga, Martim Torres}
+\IEEEauthorblockA{\textit{NOVA Information Management School (NOVA IMS)}\\
+Universidade NOVA de Lisboa\\
+Lisbon, Portugal}
+}
+
+\maketitle
+
+\begin{abstract}
+An online detector must flag unusual observations while adapting to
+legitimate changes in normal data. We compare UnimNeuron rule-activation
+and rule-distance scores with Half-Space Trees (HST) on six paired
+synthetic scenarios with ten seeds and a chronological credit-card
+fraud stream. HST achieves the highest mean average precision (AP) in
+three of four synthetic scenarios with anomalies. Both UnimNeuron scores
+alert on only the first of 270 easy anomalies in each run. In
+anomaly-free controls, gradual drift increases the transition
+false-positive rate for activation by 4.59 percentage points (pointwise
+95\% interval of 1.72 to 7.60). The drift-only runs finish with fewer
+rules on average than the stable controls.
+On Credit Card, mean HST AP is 0.05678, compared with 0.01300 for
+activation and 0.01107 for distance. The results show that these rule
+signals respond to normal-feature drift and can lose sensitivity to
+repeated anomalies under continuous updating.
+\end{abstract}
+
+\begin{IEEEkeywords}
+streaming anomaly detection, concept drift, evolving neuro-fuzzy systems,
+UnimNeuron, Half-Space Trees
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Stream anomaly detection must identify unusual observations while normal
+behaviour may itself change. A temporary change in the normal feature
+distribution can generate many false alerts, and a detector that
+continues learning may become less sensitive to recurrent anomalies.
+This matters when an operator must investigate alerts as they arrive.
+
+Evolving neuro-fuzzy learners provide rule activations and centres that
+can be queried before each update. Low activation or a large distance to
+a rule centre may indicate an unusual observation. Both signals could
+also respond when ordinary observations move away from established
+rules. We ask whether these two UnimNeuron signals detect streaming
+anomalies and how gradual drift in normal features changes their
+false-alarm rates relative to Half-Space Trees.
+
+We address this question with matched synthetic streams and a
+chronological fraud replay. The synthetic controls vary drift and
+anomaly type independently. We compare predictive performance and
+false alarms, and track rule growth and processing time to help explain
+the observed behaviour. The contribution is an experimental
+characterisation of anomaly scores extracted from an existing learner.
+
+\section{Background and Related Work}
+
+\subsection{Data Stream Mining and Online Learning}
+
+Prequential evaluation scores an observation before learning from
+it~\cite{gama2013evaluating}. We use this order with test labels reserved
+for evaluation. Changes in a stream can affect different parts of its
+distribution~\cite{gama2014drift}. Here, controlled drift means a change
+in the normal-feature distribution $P_t(X\mid Y=0)$. Anomaly-free
+controls isolate the corresponding false-alarm response.
+
+\subsection{Evolving Neuro-Fuzzy Systems and UnimNeuron}
+
+UnimNeuron uses an adaptive rule antecedent whose connective can be
+conjunctive, disjunctive, or compensatory~\cite{souza2026unimneuron}.
+The original study evaluates supervised classification. Our adaptation
+queries rule activations and centres and supplies a constant class to
+the learner. This design limits the investigation to signals from the
+evolving rules under one-class operation.
+
+\subsection{Topic-Specific Related Work}
+
+Streaming Half-Space Trees scores points by their mass in randomly
+partitioned feature space and updates its reference counts as the
+stream advances~\cite{hst}. This provides a comparator based on
+occupancy rather than fuzzy-rule fit. We use both detectors under a
+shared update protocol to see how their signals behave when the stream
+contains both distribution change and rare deviations.
+
+\section{Baseline and Proposed Approach}
+
+\subsection{Baseline Architecture}
+
+The supplied Safe UnimNeuron learner represents a stream with evolving
+Gaussian rules~\cite{souza2026unimneuron}. Each rule has a centre and
+an activation that reflects the fit of a transformed observation.
+We use River's Half-Space Trees (HST) as the anomaly-detection
+baseline, with 10 trees, height 8, and a window of 250 observations.
+
+\subsection{Research Motivation and Limitation}
+
+A point outside the current rule regions can be a rare anomaly or part
+of a changing normal population. Updating from every point can also
+change the rule representation around an anomaly before similar points
+arrive. The controlled streams let us measure each effect under fixed
+alert thresholds.
+
+\subsection{Proposed Extension or Investigation}
+
+Let $u_t$ be the transformed observation and let $a_j$ and $c_j$ denote
+the activation function and centre of rule $j$ before the update:
+\begin{align}
+S_{\mathrm{act}}(u_t) &= 1-\max_j a_j(u_t),\\
+S_{\mathrm{dist}}(u_t) &= \min_j \lVert u_t-c_j\rVert_2.
+\end{align}
+Larger scores indicate greater anomaly suspicion. The distance is
+Euclidean in the transformed feature space. The two scores share one
+UnimNeuron instance and one update per observation with class value
+zero. The protocol fixes the architecture and model parameters.
+
+\section{Experimental Setup}
+
+\subsection{Datasets and Streams}
+
+Six synthetic scenarios combine stable or drifting normal data with no,
+easy, or hard anomalies. Each two-feature stream has 1\,000 normal warm-up
+observations, 2\,000 normal calibration observations, and three test
+phases of 9\,000 observations each. The normal points have independent
+Gaussian noise with standard deviation 0.05. In the drift scenarios the
+mean moves linearly from $(0.30,0.30)$ to $(0.50,0.50)$ during the middle
+phase and then holds. In the stable scenarios it stays at $(0.30,0.30)$.
+
+In the four scenarios with anomalies, 90 positions per phase are sampled
+without replacement. The selected observations receive offsets of
+$(0.30,0.30)$ for easy anomalies or $(0.10,0)$ for hard anomalies. The test
+stream therefore contains 270 anomalies at 1\% prevalence.
+
+The original Credit Card dataset~\cite{data} contains 284\,807
+transactions. We stably sort by time and retain duplicates. Predictors
+are V1--V28 and Amount. The normal transactions in the first two
+5\,000-row blocks provide 4\,997 warm-up and 4\,965 calibration points.
+This assumes normal historical labels are available for initialisation.
+The remaining 274\,807 transactions include 454 frauds. The chronological
+replay evaluates fraud detection, and the synthetic streams provide the
+controlled drift evidence.
+
+\subsection{Evaluation Protocol}
+
+We apply $\log(1+x)$ to Credit Card Amount. For each feature we fit the
+median $m$ and the interquartile range $s$ on normal warm-up data. A zero
+interquartile range is replaced by the population standard deviation,
+then by 1 if that is also zero. The fixed, componentwise mapping is
+\begin{equation}
+u=0.5+\arctan\bigl((x-m)/s\bigr)/\pi.
+\end{equation}
+The models learn from warm-up observations in order. Calibration and
+test use score-before-update order. The calibration 99th percentile
+with NumPy's \texttt{higher} method defines a frozen threshold
+$\theta$ for each score. A test alert requires $S>\theta$. All test
+observations update both learners, including alerts and anomalies.
+Their labels enter the evaluation only.
+
+\subsection{Baselines}
+
+HST and the UnimNeuron learner receive the same transformed stream in
+the same order and start fresh in each run. The two rule scores are
+paired outputs of a single learner. The Credit Card replay uses one
+deterministic UnimNeuron run and ten HST seeds on the same transactions.
+
+\subsection{Metrics}
+
+Average precision (AP) sums recall increments weighted by precision at
+distinct score thresholds. Recall measures the fraction of anomalies
+flagged. The false-positive rate (FPR) is $\mathrm{FP}/(\mathrm{FP}+
+\mathrm{TN})$. We use FPR for anomaly-free controls and report scoring
+and update times separately, excluding I/O and metric computation.
+Post-update rule counts and actual rule creations are logged in
+non-overlapping and cumulative checkpoints every 1\,000 synthetic or
+10\,000 real test observations, including the final window.
+
+\subsection{Implementation and Reproducibility Details}
+
+Matching synthetic seeds (11, 22, \ldots, 110) share normal residuals
+and injection positions. The 60 synthetic and 11 real runs follow the
+frozen M6 v2.0 configuration (Table~\ref{tab:settings}). We verified all
+71 completed runs against their recorded output hashes. The final
+batch ran sequentially on Windows 11 with eight logical CPUs,
+Python 3.13.2, NumPy 2.2.6,
+pandas 2.2.3, River 0.26.1, and scikit-learn 1.6.1. M6 recorded Python
+3.12.3 and pandas 3.1.1 as the reference environment. The repository
+stores the protocol in \texttt{configs/m6\_protocol.json} and archived
+result tables in \texttt{docs/m9/}. We take timing values from the
+verified Windows batch. The batch manifest records source hashes and
+the execution environment.
+
+\begin{table}[t]
+\caption{Settings used in the frozen runs.}
+\label{tab:settings}
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Setting & Value\\
+\midrule
+HST trees, height, window & $10,8,250$\\
+Calibration percentile & 99 (\texttt{higher})\\
+\texttt{alpha\_add}, \texttt{tau\_merge}, \texttt{lambda\_sim} & $0.3,0.7,0.5$\\
+Similarity and separability buffers & 200 each\\
+\texttt{e}, \texttt{act\_min\_update} & $0.5,0.3$\\
+\texttt{dist\_safe\_factor}, \texttt{forget\_counts} & $3.0,0.99$\\
+Minimum rules and support for merging & $5,10$\\
+Maximum rules & Uncapped\\
+Bootstrap resamples and seed & $10\,000,424\,242$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Discussion}
+
+\subsection{Predictive Performance}
+
+\begin{table*}[t]
+\caption{Synthetic AP reported as mean $\pm$ sample standard
+deviation over ten seeds. Anomaly prevalence is 1\%.}
+\label{tab:ap}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Scenario & Activation & Distance & HST\\
+\midrule
+Stable, easy & $0.00943\pm0.00013$ & $0.00882\pm0.00002$ & $0.69366\pm0.22365$\\
+Drift, easy & $0.00951\pm0.00013$ & $0.00889\pm0.00003$ & $0.19898\pm0.07979$\\
+Stable, hard & $0.01949\pm0.00795$ & $0.02788\pm0.01645$ & $0.05591\pm0.04132$\\
+Drift, hard & $0.02659\pm0.00873$ & $0.03639\pm0.01869$ & $0.02254\pm0.00974$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+HST has the highest mean AP in three scenarios (Table~\ref{tab:ap}).
+In the easy scenarios, each UnimNeuron score alerts on one of 270
+anomalies per run (0.37\% recall). Mean HST recall is 89.67\% in the
+stable scenario and 33.44\% in the drift scenario. Distance has the
+highest mean AP in the drift/hard scenario, at 0.03639.
+
+\begin{table}[t]
+\caption{Credit Card test results. HST values are means $\pm$ sample
+standard deviations over ten seeds. UnimNeuron values come from one
+deterministic run.}
+\label{tab:real}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Score & AP & Recall (\%) & FPR (\%)\\
+\midrule
+Activation & 0.01300 & 5.73 & 0.24\\
+Distance & 0.01107 & 18.50 & 1.07\\
+HST & $0.05678\pm0.06422$ & $34.49\pm16.37$ & $1.84\pm0.79$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Credit Card, activation detects 26 of 454 frauds and issues 668
+false alerts. Distance detects 84 frauds and issues 2\,936 false alerts.
+HST has higher mean AP and recall and also a higher mean FPR, with
+substantial variation between seeds (Table~\ref{tab:real}).
+
+\subsection{Structural and Complexity Analysis}
+
+In the anomaly-free synthetic controls, the mean final rule count is
+$79.9\pm7.5$ in the stable stream and $66.8\pm9.8$ in the drifting
+stream. Test-phase rule creations are $38.1\pm8.7$ and $25.0\pm10.1$,
+respectively. Figure~\ref{fig:rules} shows the growth trajectories.
+On Credit Card, UnimNeuron ends with 30 rules after ten test-phase
+creations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/synthetic_rule_growth.pdf}
+\caption{Post-update rule counts in the synthetic scenarios. Lines show
+means over ten seeds and bands show one sample standard deviation.
+The shaded interval marks the middle test phase. The normal mean
+changes during that phase in the drift panel.}
+\label{fig:rules}
+\end{figure*}
+
+In the final Windows batch, Credit Card activation and distance
+scoring average 95.3 and 27.7~$\mu$s per test observation. Their shared
+update averages 216.6~$\mu$s. Across the ten HST seeds, scoring averages
+$16.9\pm3.9$~$\mu$s and updating averages $15.2\pm3.9$~$\mu$s per test
+observation. These times describe this execution environment. The
+resource comparison here covers scoring and update time.
+
+\subsection{Drift and Anomaly Behaviour}
+
+In the anomaly-free controls, transition activation FPR is
+$0.10\pm0.07$\% in stable streams and $4.68\pm5.08$\% in drift-only
+streams. Distance FPR moves from $0.09\pm0.07$\% to
+$0.60\pm0.61$\%. HST changes from $1.06\pm0.18$\% to
+$0.98\pm0.52$\%. Figure~\ref{fig:fpr} shows when the differences emerge.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/synthetic_window_false_alarms.pdf}
+\caption{Window FPR in anomaly-free streams (1\,000 observations per
+window). Lines show means over ten seeds and bands show one sample
+standard deviation clipped to valid proportions. Shading marks the
+middle test phase in each panel.}
+\label{fig:fpr}
+\end{figure*}
+
+Across all 20 easy-scenario runs, both rule scores alert on the first
+injected anomaly, which creates one rule. Every later injection falls
+below or at both alert thresholds. The trace is consistent with the
+learner adapting to the anomalous region. Testing that mechanism
+directly would require varying which observations can update the model.
+
+\subsection{Statistical Analysis}
+
+Table~\ref{tab:contrasts} reports all 13 prespecified contrasts. We used
+10\,000 percentile bootstrap resamples of the ten paired seed
+differences with common resampling indices. Intervals are pointwise and
+descriptive. Drift raises transition FPR by 4.59 percentage points for
+activation and 0.51 for distance, while the HST difference is close to
+zero in these controls. In drift/hard, distance exceeds HST by 0.01385
+AP. Both absolute AP values remain low. Credit Card seed variability
+describes repeated HST initialisations on one dataset.
+
+\begin{table}[t]
+\caption{Paired synthetic contrasts with pointwise 95\% bootstrap
+intervals. AP differences are proportions. FPR differences are
+percentage points in the middle test phase.}
+\label{tab:contrasts}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Contrast & Difference & Interval\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{AP, rule score minus HST}}\\
+Stable/easy, activation & $-0.68424$ & $[-0.80893,-0.54767]$\\
+Stable/easy, distance & $-0.68484$ & $[-0.80960,-0.54817]$\\
+Stable/hard, activation & $-0.03642$ & $[-0.06085,-0.01507]$\\
+Stable/hard, distance & $-0.02802$ & $[-0.05243,-0.00635]$\\
+Drift/easy, activation & $-0.18947$ & $[-0.23902,-0.14479]$\\
+Drift/easy, distance & $-0.19009$ & $[-0.23966,-0.14542]$\\
+Drift/hard, activation & $0.00406$ & $[-0.00034,0.00841]$\\
+Drift/hard, distance & $0.01385$ & $[0.00569,0.02274]$\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{FPR, rule score minus HST in drift-only streams}}\\
+Activation & $3.70$ & $[0.84,6.74]$\\
+Distance & $-0.38$ & $[-0.85,0.13]$\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{FPR, drift-only minus stable control}}\\
+Activation & $4.59$ & $[1.72,7.60]$\\
+Distance & $0.51$ & $[0.20,0.88]$\\
+HST & $-0.08$ & $[-0.31,0.18]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion}
+
+Activation's higher false-alarm rate under drift coincides with a smaller
+final rule base. Final rule count alone therefore gives limited insight
+into alert behaviour. In the easy scenarios, both rule scores have little
+recall after the first alarm. Taken together, these observations point
+to different aspects of online adaptation: sensitivity to shifts in
+ordinary data and sensitivity to repeated anomalous points.
+
+The merge path is invoked immediately after creation, when the new rule
+has support 1, but requires support of at least 10 for each candidate.
+As a result, rule growth in this configuration reflects creations with
+merging and pruning inactive. The constant class keeps feature weights
+uniform. These implementation details limit the scope of the findings
+to the rule signals and update policy tested here. The synthetic
+evidence covers one Gaussian mean-shift design. The Credit Card
+analysis describes a single historical stream.
+
+\section{Conclusions and Future Work}
+
+Under score-before-update evaluation, the two UnimNeuron scores show
+limited anomaly detection on most tested scenarios. HST has higher mean
+AP on three of four synthetic anomaly scenarios and on Credit Card.
+Rule distance has the highest mean AP in the drift/hard scenario,
+although it remains low in absolute terms. In the anomaly-free
+controls, normal-feature drift generates substantially more
+activation-based false alarms and a smaller final rule base.
+
+Future work could vary the update policy to test whether excluding
+alerted observations preserves sensitivity to repeated anomalies.
+It could also verify the merge logic against the reference method and
+evaluate any correction on the same paired streams. Recovery time,
+process memory, and changes in connective regimes are additional
+measures for such an evaluation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
