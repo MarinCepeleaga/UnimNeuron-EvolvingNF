@@ -1,6 +1,7 @@
 """Verify and summarize a complete T28 final batch under the frozen M6 protocol."""
 
 import argparse
+from project_paths import project_path
 from pathlib import Path
 
 import matplotlib
@@ -260,7 +261,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        analyze(args.batch, args.output)
+        analyze(project_path(args.batch), project_path(args.output))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
 

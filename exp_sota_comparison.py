@@ -252,7 +252,7 @@ class RuleStats:
 # Default is "complete" for final paper results.
 EXPERIMENT_MODE = "complete"
 
-BASE_OUTDIR = "results_exp"
+BASE_OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_exp")
 os.makedirs(BASE_OUTDIR, exist_ok=True)
 
 # Warmup and batch sizes for Kaike eFS models

@@ -1,0 +1,16 @@
+{
+  "archive": "results_final/t28_m6_v2_20261206",
+  "verified_runs": 71,
+  "metric_rows": 732,
+  "checkpoint_rows": 10392,
+  "batch_sha256": "382aaf1360c9d3a9da23c7fca4ca0e72eaedaf31d25980cbaf7224ed80e01ea0",
+  "original_source_sha256": {
+    "configs/m6_protocol.json": "d562d52fafaf039329d2092990886f91aad1aeb131f784eafb7df775c6e6c0e1",
+    "exp_frozen_protocol.py": "ca39066b3bb66342fb40419264eae7145714a39159555824da412b732183d225",
+    "anomaly_detection.py": "286c5fa44ddcce2b6691ef1ce7df3a039a8c5c3996c1aece32f12195f7dbeff3",
+    "anomaly_metrics.py": "79f3a284679e3478dad97e8b884aee95265ac55d67d85ce16ac4d36d8b27dc73",
+    "ENF_UnimNeuron_Safe.py": "6fefb59646d5c1da1811ce630cfb5feb777d26727b92926f2ecb48361e68284e",
+    "frozen_rule_detector.py": "bc23374b8a0b06a5d6997650f3acf8340de0488823dee999a22f32b6397a2dec",
+    "analyze_frozen_protocol.py": "7f61b813890bb2df3d3d7d72ef772978a83dde35e4bb8856aff638b2f7f07098"
+  }
+}

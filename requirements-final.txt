@@ -1,7 +1,0 @@
-# Verified final-run environment: Python 3.13.2 on Windows.
-numpy==2.2.6
-pandas==2.2.3
-river==0.26.1
-scikit-learn==1.6.1
-matplotlib==3.10.0
-psutil==6.1.1

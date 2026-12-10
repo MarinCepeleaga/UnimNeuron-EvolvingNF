@@ -198,7 +198,7 @@ No real, apresentar média, desvio-padrão e valores individuais de HST, compara
 
 ## Ambiente e execução
 
-Referência verificada: Python 3.12.3, NumPy 2.2.6, pandas 3.1.1 e River 0.26.1. O ficheiro requirements-m6.txt fixa as dependências diretas mínimas. Guardar também o inventário completo do ambiente, commit e hashes do código por execução final.
+Referência verificada: Python 3.12.3, NumPy 2.2.6, pandas 3.1.1 e River 0.26.1. O ambiente histórico permanece registado em `m6_environment.txt`. Para uma instalação atual compatível, usar `requirements-m6.txt`; este ficheiro já não representa o lock histórico mínimo. Guardar também o inventário completo do ambiente, commit e hashes do código por execução final.
 
 Executar sequencialmente na mesma máquina para comparar tempos. Guardar CPU, memória e sistema operativo. Limite operacional: 3 600 segundos por execução de um método num stream. Se ocorrer timeout, guardar estado incompleto e última posição; não apresentar o prefixo como resultado completo.
 

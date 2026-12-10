@@ -219,3 +219,11 @@ results_exp3/
 
 # Word owner files
 ~$*.docx
+
+# Isolated T28-v3 environment and runtime
+.venv-v3/
+.runtime-v3/
+
+# Portable validation outputs and local sharing bundle
+/results_portability/
+/dist-portable/

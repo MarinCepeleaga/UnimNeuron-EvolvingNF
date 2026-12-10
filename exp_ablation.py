@@ -77,7 +77,7 @@ except Exception:
 # Global configuration
 # ---------------------------------------------------------------------
 EXPERIMENT_MODE = "complete"  # keep consistent with your paper setup
-BASE_OUTDIR = "results_exp3"
+BASE_OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_exp3")
 os.makedirs(BASE_OUTDIR, exist_ok=True)
 
 # Plot aesthetics (IEEE-friendly)

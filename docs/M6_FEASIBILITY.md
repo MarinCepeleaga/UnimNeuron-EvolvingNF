@@ -4,7 +4,7 @@ O protocolo v2.0 foi congelado em **4 de dezembro de 2026**. Inclui seis
 cenários sintéticos para estudar drift e a validação real com Credit Card.
 
 - [Protocolo M6](M6_PROTOCOL.md) e [configuração congelada](../configs/m6_protocol.json)
-- [Dependências mínimas](../requirements-m6.txt) e [inventário do ambiente](m6_environment.txt)
+- [Instalação M6 atual, sem CapyMOA](../requirements-m6.txt) e [inventário do ambiente](m6_environment.txt)
 - [Evidência real](m6_real_evidence.json) e [evidência sintética](m6_synthetic_preflight.json)
 - [Manifesto do freeze](m6_freeze_manifest.json)
 

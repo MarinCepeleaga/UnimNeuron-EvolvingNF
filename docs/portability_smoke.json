@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "purpose": "generated-data smoke check, not scientific results",
+  "checks": [
+    {
+      "model": "unimneuron",
+      "dimensions": 2,
+      "scores": [
+        "activation",
+        "distance"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "hst",
+      "dimensions": 2,
+      "scores": [
+        "hst"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "zscore",
+      "dimensions": 2,
+      "scores": [
+        "zscore"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "oif",
+      "dimensions": 2,
+      "scores": [
+        "oif"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "unimneuron",
+      "dimensions": 29,
+      "scores": [
+        "activation",
+        "distance"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "hst",
+      "dimensions": 29,
+      "scores": [
+        "hst"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "zscore",
+      "dimensions": 29,
+      "scores": [
+        "zscore"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    },
+    {
+      "model": "oif",
+      "dimensions": 29,
+      "scores": [
+        "oif"
+      ],
+      "updates": 330,
+      "calibration_updates": true,
+      "finite_scores": true
+    }
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "river": "0.26.1",
+    "capymoa": "0.11.0",
+    "torch": "2.15.0+cpu"
+  }
+}

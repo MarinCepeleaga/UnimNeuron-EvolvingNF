@@ -22,6 +22,7 @@ from anomaly_metrics import checkpoint_metrics, summarize
 from creditcard_data import FEATURES, FrozenScaler, load_data
 from experiment_io import atomic_save, digest, read_json, save
 from frozen_rule_detector import FrozenRuleDetector
+from project_paths import project_path, dataset_path, comparable_identity
 from m6_synthetic import CONFIG_PATH, fit_transform_parameters, generate_stream, load_protocol, transform
 
 ROOT = Path(__file__).resolve().parent
@@ -29,7 +30,7 @@ PILOT_SCENARIOS = {"stable_none", "drift_none", "stable_easy", "drift_easy"}
 SOURCE_FILES = (
     "exp_frozen_protocol.py", "m6_synthetic.py", "creditcard_data.py",
     "anomaly_detection.py", "anomaly_metrics.py", "experiment_io.py",
-    "frozen_rule_detector.py", "ENF_UnimNeuron_Safe.py",
+    "frozen_rule_detector.py", "ENF_UnimNeuron_Safe.py", "project_paths.py",
 )
 
 
@@ -243,7 +244,7 @@ def run_batch(output, csv_path, suite, pilot, resume):
     with lock.open("x", encoding="utf-8") as handle:
         handle.write(f"{os.getpid()}\n")
     try:
-        if resume and read_json(batch)["identity"] != identity:
+        if resume and comparable_identity(read_json(batch)["identity"]) != comparable_identity(identity):
             raise ValueError("Batch identity changed; use a new output directory for a different source or environment")
         if source is not None:
             save(output / "creditcard_audit.json", source[1])
@@ -274,13 +275,13 @@ def run_batch(output, csv_path, suite, pilot, resume):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Local output directory for one batch")
-    parser.add_argument("--csv", type=Path, default=ROOT / load_protocol()["creditcard"]["path"])
+    parser.add_argument("--csv", type=Path, default=None, help="CSV path or T28_CREDITCARD_CSV; relative to project root")
     parser.add_argument("--suite", choices=["all", "synthetic", "creditcard"], default="all")
     parser.add_argument("--pilot", action="store_true", help="Four synthetic scenarios on the reserved development seed")
     parser.add_argument("--resume", action="store_true", help="Continue the same batch, keeping completed runs")
     args = parser.parse_args()
     try:
-        run_batch(args.output, args.csv, args.suite, args.pilot, args.resume)
+        run_batch(project_path(args.output), dataset_path(args.csv), args.suite, args.pilot, args.resume)
     except (OSError, ValueError, TimeoutError) as error:
         parser.exit(1, f"Error: {error}\n")
 

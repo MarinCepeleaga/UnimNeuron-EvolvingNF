@@ -1,5 +1,6 @@
 """Validate the frozen protocol on a development seed without final evaluation."""
 import argparse
+from project_paths import project_path
 import hashlib
 import json
 from pathlib import Path
@@ -72,4 +73,4 @@ def preflight(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    preflight(parser.parse_args().output)
+    preflight(project_path(parser.parse_args().output))

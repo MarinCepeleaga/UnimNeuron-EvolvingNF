@@ -1,8 +1,10 @@
 """M6 technical checks; no tuning and no final experiment. Run with --help."""
 import argparse
+from project_paths import ROOT, project_path, dataset_path
 import json
 import platform
 import subprocess
+import shutil
 from pathlib import Path
 from time import perf_counter
 
@@ -27,14 +29,14 @@ def run(args):
     save(out / "preprocessing.json", dict(features=FEATURES, median=scaler.median.tolist(),
          scale=scaler.scale.tolist(), amount="log1p", mapping="0.5 + atan(z)/pi"))
     defaults, hst_config = model_configs(len(FEATURES), args.seed)
-    sources = (__file__, "creditcard_data.py", "anomaly_detection.py",
+    sources = (Path(__file__).name, "creditcard_data.py", "anomaly_detection.py",
                "experiment_io.py", "ENF_UnimNeuron_Safe.py")
     save(out / "config.json", dict(purpose="M6 feasibility only; no tuning", seed=args.seed,
         smoke_test_rows=args.test_rows, methods=args.method, unimneuron=defaults, hst=hst_config,
         versions=dict(python=platform.python_version(), numpy=np.__version__,
                       pandas=pd.__version__, river=river.__version__),
-        source_hashes={p: digest(Path(p)) for p in sources},
-        git_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()))
+        source_hashes={p: digest(ROOT / p) for p in sources},
+        git_commit=(subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or None) if shutil.which("git") else None))
     uni = RuleDetector(**defaults) if args.method != "hst" else None
     hst = HalfSpaceTrees(**hst_config) if args.method != "unimneuron" else None
     timing = dict(score_seconds=0., update_seconds=0.)
@@ -97,12 +99,14 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--csv", type=Path, default=Path("data/creditcard.csv"))
+    parser.add_argument("--csv", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True, help="New directory; existing runs are never overwritten")
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--method", choices=["all", "hst", "unimneuron"], default="all")
     parser.add_argument("--test-rows", type=int, default=0, help="Default keeps final test scores unseen")
     args = parser.parse_args()
+    args.output = project_path(args.output)
+    args.csv = dataset_path(args.csv)
     if not 0 <= args.test_rows <= 10000:
         parser.error("Feasibility test prefix must be between 0 and 10000")
     run(args)

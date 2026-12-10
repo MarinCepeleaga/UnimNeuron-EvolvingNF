@@ -1,6 +1,7 @@
 """T28 prequential anomaly experiment. Run with --help for the available streams."""
 
 import argparse
+from project_paths import project_path, dataset_path
 import platform
 import subprocess
 from pathlib import Path
@@ -130,6 +131,9 @@ def main():
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--method", choices=("all", "hst", "unimneuron"), default="all")
     args = parser.parse_args()
+    args.output = project_path(args.output)
+    if args.csv is not None:
+        args.csv = dataset_path(args.csv)
     if args.seed < 0:
         parser.error("--seed must be non-negative")
     try:
